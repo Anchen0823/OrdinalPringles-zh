@@ -1,0 +1,743 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <link rel="stylesheet" type="text/css" href="styles/misc.css"/>
+    <link rel="stylesheet" type="text/css" href="styles/main.css"/>
+    <link rel="stylesheet" type="text/css" href="styles/mobile.css"/>
+    <link rel="stylesheet" type="text/css" href="styles/modal.css"/>
+    <link rel="stylesheet" type="text/css" href="styles/tooltip.css"/>
+    <link rel="icon" href="res/chipper.gif" type="image/gif" sizes="32x32"/>
+
+    <script defer src="src/lib/vis-network.min.js"></script>
+
+    <script defer src="src/lib/BreakEternity.js"></script>
+    <script defer src="src/lib/ExpantaNum.js"></script>
+    <script defer src="src/lib/Formatting.js"></script>
+    <script defer src="src/lib/FormatExpantanum.js"></script>
+    <script defer src="src/helpers/helpers.js"></script>
+
+    <script defer src="src/ordinal/ordinalDisplay.js"></script>
+    <script defer src="src/ordinal/gwaifyOrdinal.js"></script>
+    <script defer src="src/ordinal/ordColor.js"></script>
+    <script defer src="src/ordinal/ordinal.js"></script>
+    <script defer src="src/ordinal/ordMarks.js"></script>
+    <script defer src="src/ordinal/veblenOrdMarks.js"></script>
+    <script defer src="src/ordinal/bmsOrdMarks.js"></script>
+    <script defer src="src/ordinal/hardy.js"></script>
+    <script defer src="src/ordinal/displayOrd.js"></script>
+    <script defer src="src/ordinal/displayPsiOrd.js"></script>
+    <script defer src="src/ordinal/displayVeblenOrd.js"></script>
+    <script defer src="src/ordinal/displayBMSOrd.js"></script>
+    <script defer src="src/ordinal/displayYSequenceOrd.js"></script>
+
+    <script defer src="src/helpers/modal.js"></script>
+    <script defer src="src/helpers/progressBar.js"></script>
+    <script defer src="src/minor/hotkeys.js"></script>
+    <script defer src="src/update/tick.js"></script>
+    <script defer src="src/minor/achievements.js"></script>
+    <script defer src="src/helpers/tabs.js"></script>
+    <script defer src="src/minor/settings.js"></script>
+    <script defer src="src/helpers/worldStatus.js"></script>
+    <script defer src="src/minor/adaptive.js"></script>
+
+    <script defer src="src/obliterate/instability.js"></script>
+    <script defer src="src/obliterate/purity.js"></script>
+    <script defer src="src/obliterate/passiveEnergy.js"></script>
+    <script defer src="src/obliterate/energyUpgrades.js"></script>
+    <script defer src="src/obliterate/energyTree.js"></script>
+    <script defer src="src/obliterate/obliterate.js"></script>
+
+    <script defer src="src/collapse/purification.js"></script>
+    <script defer src="src/collapse/baseless.js"></script>
+    <script defer src="src/collapse/singularity.js"></script>
+    <script defer src="src/collapse/darkness.js"></script>
+    <script defer src="src/collapse/collapse.js"></script>
+
+    <script defer src="src/boosters/overflow.js"></script>
+    <script defer src="src/boosters/hierarchies.js"></script>
+    <script defer src="src/boosters/incrementy.js"></script>
+    <script defer src="src/boosters/automation.js"></script>
+    <script defer src="src/boosters/challenges.js"></script>
+
+    <script defer src="src/markup/factors.js"></script>
+    <script defer src="src/markup/markup.js"></script>
+
+    <script defer src="src/main.js"></script>
+    <script defer src="src/update/update.js"></script>
+    <script defer src="src/data/saving.js"></script>
+    <script defer src="src/data/cloud.js"></script>
+    <script defer src="src/data/player.js"></script>
+
+    <script defer src="src/obliterate/pringles.js"></script>
+    <script defer src="src/boosters/boosters.js"></script>
+
+    <title>序数薯片 · Ordinal Pringles 中文版</title>
+    <link rel="stylesheet" href="styles/zh.css">
+    <script defer src="src/zh.js"></script>
+</head>
+<body>
+<div class="layer" id="modalLayer" style="pointer-events: none">
+    <div id="promptContainer" class="flexbox modalContainer">
+        <div id="prompt">
+            <h3 id="promptTitle"></h3>
+            <p id="promptDesc"></p>
+            <input id="promptInput" type="text" placeholder="">
+            <div>
+                <button class="modalButton" id="promptButton">Submit</button>
+                <button class="modalButton" id="promptCancelButton" onclick="closeModal('prompt')">Cancel</button>
+            </div>
+        </div>
+    </div>
+    <div class="flexbox modalContainer" id="alertContainer">
+        <div id="alert">
+            <h3 id="alertTitle">Welcome back!</h3>
+            <p id="alertContent">New things have been added since last time</p>
+            <button class="modalButton" id="closeAlert" onclick="closeModal('alert')">Thanks!</button>
+            <br>
+        </div>
+    </div>
+    <div id="confirmContainer" class="flexbox modalContainer">
+        <div id="confirm" class="flexCol">
+            <h3 id="confirmTitle">Are you sure?</h3>
+            <p id="confirmContent" style="margin-bottom:1vh">New things have been added since last time</p>
+            <div class="flexRow">
+                <button id="noConfirm" class="modalButton" style="margin-right:0.5vw">No!</button>
+                <button id="yesConfirm" class="modalButton" style="margin-left:0.5vw">Yes!</button>
+            </div>
+            <br>
+        </div>
+    </div>
+</div>
+<button id="notification">Hello</button>
+<div id="sidebar0">
+    <button class="tabButton" id="ordNav" onclick="switchTab('ord')"
+            style="color: indianred;">Ordinals
+    </button>
+    <button class="tabButton" id="markupNav" onclick="switchTab('markup')"
+            style="color: goldenrod;">Markup
+    </button>
+    <button class="tabButton" id="boostNav" onclick="switchTab('boosters')"
+            style="display: none; color: #8080FF;">Boosters
+    </button>
+    <button class="tabButton" id="collapseNav" onclick="switchTab('collapse')"
+            style="display: none; color: #80ff82;">Collapse
+    </button>
+    <button class="tabButton" id="obliterateNav" alttext="Obliterate" onclick="switchTab('obliterate')"
+            style="display: none; color: #d080ff;"><span>Obliteration</span>
+    </button>
+    <button class="minorTabButton tabButton" id="achNav" alttext="🏅" onclick="switchTab('ach')" style="color: #bdbdbd;">
+        <span>Achievements</span>
+    </button>
+    <button class="minorTabButton tabButton" id="settingsNav" alttext="⚙️" onclick="switchTab('settings')"
+            style="color: gray;"><span>Settings and Saving</span>
+    </button>
+</div>
+<div id="game">
+    <div id="ordinalContainer">
+        <span id="ordinal">H<sub>0</sub> (10)=10</span>
+    </div>
+    <div class="tab flexBox" id="ordPage">
+        <button class="ordButtons" id="successor" onclick="successor(1, true)">Increase Successor by 1 (S)</button>
+        <button class="ordButtons" id="maximize" onclick="maximize()">Maximize Ordinal (M)</button>
+    </div>
+    <div class="tab flexBox" id="markupPage">
+        <div style="margin-top: 1rem">
+            <button class="subTabButton" id="factorTab" onclick="switchSubtab('factor', 'markup')"
+                    style="color: goldenrod; border-color: #785c13">Factors
+            </button>
+            <button class="subTabButton" id="autoTab" onclick="switchSubtab('auto', 'markup')"
+                    style="color: goldenrod; border-color: #785c13;">AutoClickers
+            </button>
+            <button class="subTabButton" id="dynamicTab" onclick="switchSubtab('dynamic', 'markup')"
+                    style="color: goldenrod; border-color: #785c13">Dynamic
+            </button>
+        </div>
+        <h3 class="centeredTexts" id="powersText" style="margin-top: 1rem; color: goldenrod;">You have Chips. In your
+            house.</h3>
+        <button id="markupButton" onclick="markup()"
+                style="color: goldenrod; min-width: 20rem; height: 2rem; background-color: black; border: 2px solid #785c13">
+            ω<sup>2</sup> is required to Markup
+        </button>
+        <div class="tab flexBox" id="factorSubPage" style="margin-top: 1rem;">
+            <div class="flexBox">
+                <button id="mobilefactorShiftButton" onclick="data.sToggles[3]?factorShiftConfirm():factorShift()" style="color: goldenrod; width: 20rem; height: 3rem; background-color: black; border: 2px solid #785c13">Perform a Factor Shift</button>
+                <button id="mobilefactorBoostButton" onclick="data.sToggles[4]&&(data.collapse.times > 0 || data.boost.times < 33)?createConfirmation('Are you sure?', 'Performing a Factor Boost will reset your Ordinal, Ordinal Powers, Factors, Automation, Base, and Dynamic Factor in exchange for some Boosters!', 'No Way!', 'Yes, lets do this.', boost):boost()" style="margin-left: 0.2rem; color: #8080FF; width: 20rem; min-height: 3rem; background-color: black; border: 2px solid #1e47d0; display: none">Perform a Factor Boost</button>
+            </div>
+            <button class="factor" id="factorMax" onclick="buyMaxFactor()">Max All Factors [F]</button>
+            <div class="column flexBox">
+                <button class="factor" id="factor0" onclick="buyFactor(0)">Factor 1</button>
+                <button class="factor" id="factor1" onclick="buyFactor(1)">Factor 1</button>
+                <button class="factor" id="factor2" onclick="buyFactor(2)">Factor 1</button>
+                <button class="factor" id="factor3" onclick="buyFactor(3)">Factor 1</button>
+                <button class="factor" id="factor4" onclick="buyFactor(4)">Factor 1</button>
+                <button class="factor" id="factor5" onclick="buyFactor(5)">Factor 1</button>
+                <button class="factor" id="factor6" onclick="buyFactor(6)">Factor 1</button>
+            </div>
+        </div>
+        <div class="tab flexBox" id="autoSubPage" style="margin-top:0.8rem;">
+            <p class="centeredTexts" id="factorText" style="color: orange">Factorial Cog</p>
+            <div>
+                <button class="automation" id="autoclicker0" onclick="buyAuto(0)">Succc Auto</button>
+                <button class="automation" id="autoclicker1" onclick="buyAuto(1)">not Succc Auto</button>
+            </div>
+            <button class="automation" id="autoBuyMax" onclick="buyMaxAuto()" style="margin-top: 0.5rem; width: 11rem">
+                BuyMax AutoClickers [F]
+            </button>
+            <p class="centeredTexts" id="autoText" style="color: orangered"></p>
+        </div>
+        <div class="tab" id="dynamicSubPage" style="margin-top: 1rem;">
+            <p class="centeredTexts" id="dynamicText" style="color: goldenrod">Hello Cat</p>
+        </div>
+        <div class="flexBox" id="progressBarContainer"
+             style="margin-top: 2rem; width: 80%; height: 1.2rem; background-color: #1a1a1a; border: 1px solid;">
+            <div id="progressBar"
+                 style="height: 1.2rem; background-color: #1e47d0; color: #000000; text-align: center; font-family: DosisBold, serif;">
+                0%
+            </div>
+        </div>
+    </div>
+    <div class="tab flexBox" id="boostersPage">
+        <div style="margin-top: 1rem">
+            <button class="subTabButton" id="upgradeTab" onclick="switchSubtab('upgrades', 'boosters')"
+                    style="color: #8080FF; border-color: #1e47d0">Upgrades
+            </button>
+            <button class="subTabButton" id="auto2Tab" onclick="switchSubtab('auto2', 'boosters')"
+                    style="color: #8080FF; border-color: #1e47d0;">Automation
+            </button>
+            <button class="subTabButton" id="chalTab" style="color: #8080FF; border-color: #1e47d0;"
+                    onclick="if(chalTabUnlocked()) {switchSubtab('chal', 'boosters');}">Challenges
+            </button>
+            <button class="subTabButton" id="incrementyTab" style="color: #8080FF; border-color: #1e47d0;"
+                    onclick="if(incrementyTabUnlocked()) {switchSubtab('incrementy', 'boosters');}">Incrementy
+            </button>
+            <button class="subTabButton" id="hierarchiesTab" style="color: #8080FF; border-color: #1e47d0;"
+                    onclick="if(hierarchiesTabUnlocked()) {switchSubtab('hierarchies', 'boosters');}">Hierarchies
+            </button>
+            <button class="subTabButton" id="overflowTab" style="color: #8080FF; border-color: #1e47d0;"
+                    onclick="if(overflowTabUnlocked()) {switchSubtab('overflow', 'boosters');}">Overflow
+            </button>
+        </div>
+        <div class="tab flexBox" id="upgradesSubPage" style="margin-top: 1rem;">
+            <div class="centeredTexts" id="boosterText">boosteeeeeeeee</div>
+            <div class="centeredTexts" id="boosterTimesText" style="font-size: 0.8rem">boosteeeeeeeee times</div>
+            <div class="row flexBox">
+                <button class="boostTopButton" id="boostRefund" style="margin-right: 0.25rem" onclick="data.sToggles[0]?createConfirmation('Are you sure?', 'This will reset your Booster Upgrades and return spent Boosters, but it will trigger a Booster Reset!', 'Go back!', 'Go ahead.', boosterRefund)
+                :boosterRefund()">Refund your Booster Upgrades
+                </button>
+                <button class="boostTopButton" id="chargeRefund" style="display: none; margin-left: 0.25rem" onclick="data.sToggles[5]?createConfirmation('Are you sure?', 'This will reset your Charged Booster Upgrades and return spent Charge, but it will force you to exit your Challenge!', 'Go back!', 'Go ahead.', respecCharge)
+                :respecCharge()">Refund your Charged Booster Upgrades
+                </button>
+            </div>
+            <div class="flexBox">
+                <div class="column flexBox" id="bupColumn0"></div>
+                <div class="column flexBox" id="bupColumn1"></div>
+                <div class="column flexBox" id="bupColumn2"></div>
+                <div class="column flexBox" id="buColumn">
+                    <button class="bup" id="bu0">Unlock Challenges<br>Requires: 6 Boosters</button>
+                    <button class="bup" id="bu1">Unlock Incrementy<br>Requires: 91 Boosters</button>
+                    <button class="bup" id="bu2">Unlock Hierarchies<br>Requires: 325 Boosters</button>
+                    <button class="bup" id="bu3">Unlock Overflow<br>Requires: 465 Boosters</button>
+                    <button class="bup" id="bu4">Unlock Singularity, unlock Baselessness, and keep all forms of Charge
+                        on Collapse<br>Requires: 12246 Boosters
+                    </button>
+                </div>
+            </div>
+            <p class="centeredTexts" id="bupBottomText" style="color: #565656"></p>
+        </div>
+        <div class="tab" id="auto2SubPage">
+            <div class="centeredTexts" id="factorText2" style="color: orange; margin-top: 1rem;">Factorial! Cog</div>
+        </div>
+        <div class="tab flexBox" id="chalSubPage">
+            <button class="boostTopButton" id="chalExit" onclick="chalExitConfirm()">Escape the Challenge Early</button>
+            <div class="flexBox" id="chalRow0"></div>
+            <div class="flexBox" id="chalRow1"></div>
+            <div class="flexBox" id="chalRow2"></div>
+            <div class="flexBox" id="chalRow3"></div>
+        </div>
+        <div class="tab flexBox" id="incrementySubPage">
+            <div class="centeredTexts" id="incrementyText" style="color: #8080FF; margin-top: 1rem;">Incrementy</div>
+            <p class="centeredTexts" id="dynamicText2" style="color: goldenrod; margin-bottom: 0.5rem">Hello Dog</p>
+            <div class="centeredTexts" id="incrementyText2"
+                 style="color: #8080FF; margin-top: 0.5rem; margin-bottom: 0.5rem">The first row of upgrades are
+                re-buyable.
+            </div>
+            <div class="row flexBox" id="iupRow0"></div>
+            <div class="row flexBox" id="iupRow3"></div>
+            <div class="row flexBox" id="iupRow1"></div>
+            <div class="row flexBox" id="iupRow2"></div>
+            <button id="chargeButton" onclick="sacrificeIncrementy()">Jonas was here</button>
+        </div>
+        <div class="tab" id="hierarchiesSubPage">
+            <div class="hierarchyContainer">
+                <sub class="generalTexts" id="h0Name">Your FGH Ordinal is</sub>
+                <strong class="centeredTexts, hierarchies" id="h0Text">SPEEDY QUICK</strong>
+                <sub class="generalTexts" id="h0Info">Info</sub>
+                <sub><strong class="generalTexts" id="h0Effect">Info</strong></sub>
+            </div>
+            <div class="hierarchyContainer">
+                <sub class="generalTexts" id="h1Name">Your SGH Ordinal is</sub>
+                <strong class="centeredTexts, hierarchies" id="h1Text">slow not QUICK</strong>
+                <sub class="generalTexts" id="h1Info">Information</sub>
+                <sub><strong class="generalTexts" id="h1Effect">Information</strong></sub>
+            </div>
+            <div class="row flexBox" id="hierarchyBuyableContainer" style="margin-top: 0.5rem">
+                <div class="column flexBox" id="h0Upgrades"></div>
+                <div class="column flexBox" id="h0Buyables"></div>
+                <div class="column flexBox" id="h1Buyables"></div>
+                <div class="column flexBox" id="h1Upgrades"></div>
+            </div>
+            <div class="centeredTexts" id="hierarchyInfo" style="margin-top:1rem">Both Hierarchies are Maximized
+                instantly. Their Successor gains are based on Incrementy Amount and AutoBuyer speed respectively.
+            </div>
+        </div>
+        <div class="tab" id="overflowSubPage">
+            <div class="row flexBox" style="margin-top: 1rem;">
+                <div class="centeredTexts" id="boosterText2">boosteeeeeeeee TWO</div>
+                <strong class="centeredTexts" id="boosterPower" style="color: aqua; margin-left:0.3rem">boosteeeeeeeee
+                    [POWER]</strong>
+            </div>
+            <div class="row flexBox" style="margin-top: 0.1rem;">
+                <div class="centeredTexts" id="chargeText2">boosteeeeeeeee TWO TWO</div>
+                <strong class="centeredTexts" id="overCharge" style="color: goldenrod; margin-left:0.3rem">boosteeeeeeeee
+                    [POWER] TWO</strong>
+            </div>
+
+            <div class="flexBox row" style="align-items: flex-start">
+                <div class="flexBox column">
+                    <strong class="centeredTexts" id="bpTotal" style="margin-top: 1rem; color:#8080FF">Booster Power
+                        is</strong>
+                    <div class="bpEffectContainer">
+                        <span class="generalTexts"
+                              id="bp0Description">Multiplying the Challenge Boost to AutoBuyers by </span>
+                        <span class="overflowText" id="bp0Effect" style="color: aqua">1</span>
+                    </div>
+                    <div class="bpEffectContainer">
+                        <span class="generalTexts" id="bp1Description">Multiplying Passive OP gain by </span>
+                        <span class="overflowText" id="bp1Effect" style="color: aqua">1</span>
+                        <span class="generalTexts" id="bp1Description2">(based on your total OP multiplier)</span>
+                    </div>
+                    <div class="bpEffectContainer">
+                        <span class="generalTexts" id="bp2Description">Dividing Decrementy Gain by </span>
+                        <span class="overflowText" id="bp2Effect" style="color: aqua">1</span>
+                    </div>
+                    <div class="centeredTexts" style="margin-top:1rem"><span
+                            style="color: #8080FF">Excess Boosters</span> means all Boosters above 435
+                    </div>
+                </div>
+                <div class="flexBox column">
+                    <strong class="centeredTexts" id="ocTotal" style="margin-top: 1rem; color:rgb(218, 137, 32)">Overcharge
+                        is</strong>
+                    <div class="bpEffectContainer">
+                        <span class="generalTexts" id="oc0Description">Multiplying Hierarchy Successor speed by </span>
+                        <span class="overflowText" id="bp3Effect" style="color: goldenrod">1</span>
+                    </div>
+                    <div class="bpEffectContainer">
+                        <span class="generalTexts" id="oc1Description">Multiplying ALL Booster Power effects by </span>
+                        <span class="overflowText" id="bp4Effect" style="color: goldenrod">1</span>
+                    </div>
+                    <div class="bpEffectContainer" id="bp5Container" style="display:none">
+                        <span class="generalTexts">Dividing Darkness Upgrade cost exponents by </span>
+                        <span class="overflowText" id="bp5Effect" style="color: goldenrod">1</span>
+                    </div>
+                    <div class="bpEffectContainer" id="bp6Container" style="display:none">
+                        <span class="generalTexts">Multiplying the effect of the first ℵ<sub>&omega;</sub> Upgrade by </span>
+                        <span class="overflowText" id="bp6Effect" style="color: goldenrod">1</span>
+                    </div>
+                    <div class="bpEffectContainer" id="bp7Container" style="display:none">
+                        <span class="generalTexts">Multiplying the effect of the third bottom-row Booster Upgrade by </span>
+                        <span class="overflowText" id="bp7Effect" style="color: goldenrod">1</span>
+                    </div>
+                    <div class="centeredTexts" id="overflowInfo" style="margin-top:1rem"><span style="color: goldenrod">Excess Charge</span>
+                        means all Charge above 12
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="tab" id="collapsePage">
+        <div class="flexBox" style="margin-top: 1rem">
+            <button class="collapseTabButton" id="cardinalsTab" onclick="switchSubtab('cardinals', 'collapse')">Alephs
+            </button>
+            <button class="collapseTabButton" id="cupsTab" onclick="switchSubtab('cUpgrades', 'collapse')">Cardinal
+                Upgrades
+            </button>
+            <button class="collapseTabButton" id="smTab" onclick="switchSubtab('sluggish', 'collapse')">Sluggishness
+            </button>
+            <button class="collapseTabButton" id="darkTab" onclick="switchSubtab('darkness', 'collapse')"
+                    style="border-color: rgba(128,0,255,0.5); color: rgba(159,159,204,0.92)">???
+            </button>
+            <button class="collapseTabButton" id="singTab" onclick="switchSubtab('sing', 'collapse')">???</button>
+            <button class="collapseTabButton" id="baselessTab" onclick="switchSubtab('baseless', 'collapse')">???
+            </button>
+            <button class="collapseTabButton" id="purificationTab" onclick="switchSubtab('purification', 'collapse')"
+                    style="border-color:darkred; color:#ce0b0b">???
+            </button>
+        </div>
+        <div class="column flexBox" id="collapseInfoContainer" style="margin-top: 0.1rem;">
+            <h3 class="centeredTexts" id="cardinalsText" style="color: #20da45;">You have Collapsed Chips. In your house.</h3>
+            <button id="mobilecollapseButton" onclick="collapseConfirm()" style="color: #20da45; width: 20rem; height: 2rem; background-color: black; border: 2px solid #2da000; display: none; margin-bottom: 1rem;">Collapse</button>
+        </div>
+        <div class="tab flexBox" id="cardinalsSubPage">
+            <button id="distributeButton" onclick="collapseCardinals()"
+                    style="color: #20da45; min-width: 20rem; height: 3rem; background-color: black; border: 2px solid #2da000">
+                Collapse all Cardinals into random Alephs
+            </button>
+            <br>
+            <div class="column flexBox" id="alephContainer"></div>
+            <br>
+            <span class="generalTexts" id="alephTotal">You have <span style="color: #20da45; "><b>Total ℵ</b></span>, ${alephData[i].text} <span
+                    style="color: #20da45; "><b>${format(alephEffect(i))}x</b></span></span>
+            <span class="centeredTexts" style="margin-top: 1rem;">You can <span style="color: #20da45; ">Collapse</span> if you reach <span
+                    id="omega2Text">&psi;(Ω<sub>2</sub>)</span> or at any point after Factor Boost 34.<br>You must reach Factor Boost 34 to gain any Cardinals.</span>
+        </div>
+        <div class="tab" id="cUpgradesSubPage"></div>
+        <div class="tab" id="sluggishSubPage">
+            <div class="column flexBox" id="sluggishContainer"></div>
+            <span class="centeredTexts" style="color: #0e8626; margin-top: 1rem">Each Sluggish Milestone gives you (3*previously completed SMs) free Cardinals!<br>Collapse in the required Factor Boosts or less to complete Sluggish Milestones</span>
+        </div>
+        <div class="tab flexBox" id="darknessSubPage">
+            <button id="darken" onclick="darkenConfirm()">Enter the Darkness</button>
+            <span class="centeredTexts" id="nchargeText1" style="color: #9f9fcce1; margin-top: 1rem">You have zero Negative Charge [+x/s], capping at zero</span>
+            <span class="centeredTexts" id="nchargeText2" style="color: #9f9fcce1;">Your Negative Charge divides Incrementy by the log700 of foxes</span>
+            <div class="row flexBox" id="dupContainer">
+                <button class="dup" id="dup0" onclick="buyDUP(0)">DUP0</button>
+                <button class="dup" id="dup1" onclick="buyDUP(1)">DUP1</button>
+                <button class="dup" id="dup2" onclick="buyDUP(2)">DUP2</button>
+            </div>
+            <div class="row flexBox" id="dupControlContainer">
+                <button class="dupControl" id="dupC4" onclick="darknessControl(4)">Invert the third Booster Power
+                    effect
+                </button>
+                <button class="dupControl" id="dupC0" onclick="darknessControl(0)">Enable Negative Charge Gain</button>
+                <button class="dupControl" id="dupC3" onclick="darknessControl(3)">Reset Sacrifice Charge</button>
+                <button class="dupControl" id="dupC1" onclick="darknessControl(1)">Reset Negative Charge</button>
+                <button class="dupControl" id="dupC5" onclick="darknessControl(5)">Enable the Second Unstable Factor
+                </button>
+            </div>
+            <button class="chargeSac" id="dupC2" onclick="chargeSacConfirm()">Sacrifice Charge</button>
+        </div>
+        <div class="tab" id="singSubPage">
+            <span class="centeredTexts" id="singCostText">Singularitying</span>
+            <div class="row">
+                <div class="column flexBox">
+                    <span class="centeredTexts" id="sing0Level"
+                          style="color: #80ce0b; font-size: 1.5rem; margin-top: 0.5rem">LEvel</span>
+                    <span class="centeredTexts" id="sing0Level2" style="color: #67a40d; font-size: 0.8rem">LEve2l</span>
+                    <span class="centeredTexts" id="sing0Effect0"
+                          style="color: #53ce0b; margin-top: 0.2rem">;!LEve2l</span>
+                    <span class="centeredTexts" id="sing0Effect1" style="color: #dc672a">;!LEve2l</span>
+                    <span class="centeredTexts" id="sing0Effect2" style="color: #dc672a">;!LEve2l</span>
+                    <label for="singSlider0">Import 'gwa' in Settings!</label><input id="singSlider0" type="range"
+                                                                                     value="0" min="0" max="1"
+                                                                                     oninput="changeSingLevel(0)"
+                                                                                     onchange="changeSingLevel(0)"
+                                                                                     style="width: 30rem">
+                </div>
+                <div class="column flexBox" id="singularity1">
+                    <span class="centeredTexts" id="sing1Level"
+                          style="color: #0b8dce; font-size: 1.5rem; margin-top: 0.5rem">LEvel</span>
+                    <span class="centeredTexts" id="sing1Level2" style="color: #0d87a4; font-size: 0.8rem">LEve2l</span>
+                    <span class="centeredTexts" id="sing1Effect0"
+                          style="color: #1294f3; margin-top: 0.2rem">;!LEve2l</span>
+                    <span class="centeredTexts" id="sing1Effect1" style="color: #1294f3">;!LEve2l</span>
+                    <span class="centeredTexts" id="sing1Effect2" style="color: #dc672a">;!LEve2l</span>
+                    <label for="singSlider1">Important Text!!!!</label><input id="singSlider1" type="range" value="0"
+                                                                              min="0" max="1"
+                                                                              oninput="changeSingLevel(1)"
+                                                                              onchange="changeSingLevel(1)"
+                                                                              style="width: 30rem">
+                </div>
+            </div>
+            <div class="row flexBox" style="gap: 0.5rem; margin-top: 0.2rem">
+                <button class="singControl" onclick="singControl(0, 0)">Grow the Singularity to the Highest Density
+                    possible
+                </button>
+                <button class="singControl" onclick="singControl(2, 0)">Grow the Singularity by One</button>
+                <button class="singControl" onclick="singControl(1, 0)">Shrink the Singularity to Zero</button>
+            </div>
+            <div class="column flexBox" id="singFunctionContainer" style="margin-top: 1rem"></div>
+            <span class="centeredTexts" style="color: darkgray; margin-top: 2rem"><span
+                    style="color: #00ceb6">Blue</span> Functions are <span style="color: #00ceb6">Persistent</span>! This means they are active as long as you have whatever makes them <span
+                    style="color: #00ceb6">Persistent</span>!</span>
+        </div>
+        <div class="tab" id="baselessSubPage">
+            <span class="centeredTexts" id="alephNull" style="color: darkorange;">Based</span>
+            <div class="row flexBox">
+                <button id="baseless" style="font-size: 1.1rem; margin-right: 0.25rem"
+                        onclick="data.sToggles[8] ? createConfirmation('Are you sure?', 'Entering or exiting will perform a Collapse reset!', 'Nope!', 'Yep!', baselessControl) : baselessControl()">
+                    <span id="baselessEnterText">Enter</span> the
+                    <select style="appearance: none; background-color: black; border: hidden; color: darkred; font-family: DosisBold, serif; font-size: 1.1rem; text-align: center"
+                            onclick="event.stopPropagation()" onchange="updateBaselessEnterHTML(this.selectedIndex)">
+                        <option value="0">Baseless</option>
+                        <option value="1">Obliterated</option>
+                        <option value="2">Forgotten</option>
+                    </select>
+                    Realm
+                    <span style="font-size: 1rem"></span>
+                </button>
+                <button id="dynamicShift"
+                        style="margin-top: 0.5rem; margin-left: 0.25rem; width: 20rem; height: 10rem; color: goldenrod; border: 2px solid #785c13; background-color: black; font-family: DosisSemiBold, serif"
+                        onclick="dynamicShift()">Shifty
+                </button>
+            </div>
+            <div class="column flexBox" id="anRebuyableContainer" style="margin-top: 0.5rem"></div>
+            <span class="centeredTexts" style="color: #9e5803; margin-top: 2rem">Click the red Realm text to change the Realm you enter</span>
+            <span class="centeredTexts" style="color: #9e5803;">You cannot enter Darkness while in any of the Baseless Realms</span>
+        </div>
+        <div class="tab" id="purificationSubPage">
+            <span class="centeredTexts" id="alephOmega" style="color: darkred; margin-top: 1rem">Omegel</span>
+            <div class="flexBox" id="purificationContainer" style="margin-top: 1rem"></div>
+            <div class="column flexBox" id="aoRebuyableContainer" style="margin-top: 0.5rem"></div>
+            <div class="column flexBox" id="aoMilestoneContainer"></div>
+        </div>
+    </div>
+    <div class="tab" id="obliteratePage">
+        <div class="flexBox" style="margin-top: 1rem">
+            <button class="obliterateTabButton" id="pringlesTab" onclick="switchSubtab('pringles', 'obliterate')">
+                Pringles
+            </button>
+            <button class="obliterateTabButton" id="energyTab" onclick="switchSubtab('energy', 'obliterate')">Energy
+            </button>
+            <button class="obliterateTabButton" id="passiveTab" onclick="switchSubtab('passive', 'obliterate')">Passive
+                Energy
+            </button>
+            <button class="obliterateTabButton" id="instabTab" onclick="switchSubtab('instability', 'obliterate')">
+                Instability
+            </button>
+        </div>
+        <div class="column flexBox" id="obliterateInfoContainer" style="margin-top: 0.1rem;">
+            <h3 class="centeredTexts" id="energyText" style="color: #ae50b4;">You have no Chips. In your house. You are
+                broke.</h3>
+        </div>
+        <div class="tab" id="pringlesSubPage" style="margin-top: 2rem">
+            <div class="layer" id="pringleButton"
+                 style="display: none; transition: 1s ease-out; z-index: 2; width: 17rem; height: 10rem; border-radius: 20%; border: 1px solid #5b5b5b; background: rgba(0,0,0,0.75); color: white; text-align: center; place-content:center; transform: translate(-100%, -100%); font-family: DosisLight, serif; font-size: 0.95rem; pointer-events: none;">
+                Pringling
+            </div>
+            <div class="column flexBox">
+                <div class="layer" style="z-index: -1;">
+                    <canvas id="pringleCanvas" width="1000" height="600"></canvas>
+                </div>
+                <div style="margin-top: -1rem; margin-bottom: 7rem">
+                    <button class="pringle" id="pringle2" style=""></button>
+                </div>
+                <div style="margin-top: -6rem; margin-bottom: 4.5rem;">
+                    <button class="pringle" id="pringle1" style="margin-right: 14rem"></button>
+                    <button class="pringle" id="pringle0" style=""></button>
+                </div>
+                <div style="margin-bottom: 4.5rem">
+                    <button class="pringle" id="pringle3" style="margin-right: 22.5rem"></button>
+                    <button class="pringle" id="pringle6" style=""></button>
+                </div>
+                <div class="layer" style="z-index: 1">
+                    <button class="pringle" id="pringle9"
+                            style="width: 8rem; height: 8rem; box-shadow: 0 5px 15px rgba(175,31,173,0.4)"></button>
+                </div>
+                <div style="margin-top: 2rem">
+                    <button class="pringle" id="pringle4" style="margin-right: 20.5rem"></button>
+                    <button class="pringle" id="pringle7" style=""></button>
+                </div>
+                <div style="margin-top: 4rem;">
+                    <button class="pringle" id="pringle5" style="margin-right: 8rem"></button>
+                    <button class="pringle" id="pringle8" style=""></button>
+                </div>
+            </div>
+            <div class="column flexBox">
+                <div class="layer" style="z-index: -1; top: 21.3rem">
+                    <canvas id="purityCanvas" width="700" height="300"></canvas>
+                </div>
+                <div class="flexBox" id="ppContainer" style="margin-top: 4rem">
+                    <div class="row flexBox" id="ppXContainer0" style="margin-right: 2.45rem"></div>
+                    <div class="row flexBox" id="ppXContainer1"></div>
+                </div>
+            </div>
+        </div>
+        <div class="tab flexBox" id="energySubPage">
+            <div class="column flexBox" style="border: 1px solid #272727;">
+                <span class="centeredTexts" id="energyTreeText" style="margin-top: 1rem;">Hover over an Upgrade to view more information!</span>
+                <div id="energyTree" style="width: 60rem; height: 30rem;"></div>
+            </div>
+            <button class="passiveUpgrade" style="width: 15rem; height: 4rem; border-color: #4e4361"
+                    onclick="energyRespecConfirm()">Respec your Energy Upgrades
+            </button>
+        </div>
+        <div class="tab flexBox" id="passiveSubPage">
+            <span class="centeredTexts" id="passiveEnergyText" style="margin-top: 1rem"></span>
+            <div class="column flexBox" id="passiveUpgradeContainer" style="margin-top: 0.5rem"></div>
+            <button class="passiveUpgrade" style="width: 12rem; height: 5rem;" onclick="passiveRespecConfirm()">Respec
+                your Passive Energy
+            </button>
+            <span class="centeredTexts" style="margin-top: 1rem">Whenever <span
+                    style="color: #d56cdc">Fractal Energy</span> is spent <span
+                    style="color: #bd80ff">Passive Energy</span> is gained.</span>
+            <span class="centeredTexts" style="margin-top: 0.25rem">Every <span
+                    style="color: #bd80ff">Passive Upgrade</span> costs one <span
+                    style="color: #bd80ff">Passive Energy</span>, but you must buy the previous Upgrade in the row first<br>Each row of Passive Upgrades bought causes a Purification Milestone to become Permanent.</span>
+        </div>
+        <div class="tab flexBox" id="instabilitySubPage">
+            <span class="centeredTexts" id="instabilityText"
+                  style="margin-top: 1rem; font-size: 1.1rem; font-family: DosisRegular, serif"></span>
+            <div class="flexBox" id="unstableFactorContainer" style="margin-top: 0.5rem"></div>
+            <button class="unstableFactor" style="height: 2rem; width: 20rem; margin-top: 0.5rem"
+                    onclick="data.sToggles[19] ? createConfirmation('Are you sure?', 'Respecing Unstable Factors will return your Instability, but it will preform a Collapse reset!', 'No way!', 'Go ahead.', respecUnstableFactors) : respecUnstableFactors()">
+                Respec Unstable Factors
+            </button>
+            <span class="centeredTexts" id="instabilityConstantText"
+                  style="margin-top: 1rem; font-family: DosisRegular, serif; color: #6752c2"></span>
+        </div>
+    </div>
+    <div class="tab" id="achPage"></div>
+    <div class="tab flexBox" id="settingsPage">
+        <p class="centeredTexts">Consider joining <a href="https://discord.com/invite/dauxGZwc9u" style="color: #95d0ef" target="_blank">the
+            Discord</a> :)</p>
+        <div class="flexBox" style="margin-top: 0.5rem; margin-bottom: 1rem">
+            <button class="settingsTabButton" id="gameTab" onclick="switchSubtab('gameSettings', 'settings')">Game</button>
+            <button class="settingsTabButton" id="togglesTab" onclick="switchSubtab('toggles', 'settings')"
+                    style="margin-left: 0.5rem">Confirmations
+            </button>
+            <button class="settingsTabButton" id="uiTab" onclick="switchSubtab('ui', 'settings')"
+                    style="margin-left: 0.5rem">UI
+            </button>
+            <button class="settingsTabButton" id="savingTab" onclick="switchSubtab('saving', 'settings')"
+                    style="margin-left: 0.5rem">Saving
+            </button>
+            <button class="settingsTabButton" id="galaxyTab" onclick="switchSubtab('galaxy', 'settings')"
+                    style="margin-left: 0.5rem; border-color: #7e6085; color: #ae6cc5">Cloud
+            </button>
+            <button class="settingsTabButton" id="technicalTab" onclick="switchSubtab('tech', 'settings')"
+                    style="margin-left: 0.5rem; border-color: #501900; color: #c93e00">Advanced
+            </button>
+        </div>
+        <div class="tab" id="gameSettingsSubPage">
+            <button class="settingsButton" id="offlineProgressToggle" onclick="settingsToggle(-1)" style="width: 20rem">
+                Toggle Offline Progress
+            </button>
+            <button class="settingsButton" id="settingsToggle6" onclick="settingsToggle(6)" style="width: 20rem">aaa
+            </button>
+            <button class="settingsButton" id="settingsToggle7" onclick="settingsToggle(7)" style="width: 20rem">aaa
+            </button>
+            <button class="settingsButton" id="settingsToggle10" onclick="settingsToggle(10)" style="width: 20rem">aaa
+            </button>
+            <button class="settingsButton" id="settingsToggle20" onclick="settingsToggle(20)" style="width: 20rem">aaa
+            </button>
+        </div>
+        <div class="tab" id="togglesSubPage">
+            <button class="settingsButton" id="settingsToggle3" onclick="settingsToggle(3)" style="width: 20rem">aaa
+            </button>
+            <button class="settingsButton" id="settingsToggle4" onclick="settingsToggle(4)" style="width: 20rem">aaa
+            </button>
+            <button class="settingsButton" id="settingsToggle0" onclick="settingsToggle(0)" style="width: 20rem">aaa
+            </button>
+            <button class="settingsButton" id="settingsToggle5" onclick="settingsToggle(5)" style="width: 20rem">aaa
+            </button>
+            <button class="settingsButton" id="settingsToggle1" onclick="settingsToggle(1)" style="width: 20rem">aaa
+            </button>
+            <button class="settingsButton" id="settingsToggle2" onclick="settingsToggle(2)" style="width: 20rem">aaa
+            </button>
+            <button class="settingsButton" id="settingsToggle9" onclick="settingsToggle(9)" style="width: 20rem">aaa
+            </button>
+            <button class="settingsButton" id="settingsToggle11" onclick="settingsToggle(11)" style="width: 20rem">aaa
+            </button>
+            <button class="settingsButton" id="settingsToggle12" onclick="settingsToggle(12)" style="width: 20rem">aaa
+            </button>
+            <button class="settingsButton" id="settingsToggle8" onclick="settingsToggle(8)" style="width: 20rem">aaa
+            </button>
+            <button class="settingsButton" id="settingsToggle15" onclick="settingsToggle(15)" style="width: 20rem">aaa
+            </button>
+            <button class="settingsButton" id="settingsToggle16" onclick="settingsToggle(16)" style="width: 20rem">aaa
+            </button>
+            <button class="settingsButton" id="settingsToggle17" onclick="settingsToggle(17)" style="width: 20rem">aaa
+            </button>
+            <button class="settingsButton" id="settingsToggle19" onclick="settingsToggle(19)" style="width: 20rem">aaa
+            </button>
+        </div>
+        <div class="tab" id="uiSubPage">
+            <button class="settingsButton" id='changeOrdLength'
+                    onclick="createPrompt('Input New Length', changeTrim, true)" style="width: 22rem">Change Max Ordinal
+                Display Length <span style="color: #8080FF">[0]</span></button>
+            <button class="settingsButton" id="changeOrdDisplay" onclick="toggleOrdDisplay()" style="width: 22rem">
+                Change the Ordinal Display Mode <span style="color: #2da000">[Buchholz]</span></button>
+            <button class="settingsButton" id="changeOrdColor" onclick="toggleOrdColor()" style="width: 22rem">Change
+                the Ordinal Color Mode <span style="color: #2da000">[Normal]</span></button>
+            <button class="settingsButton" id="settingsToggle13" onclick="settingsToggle(13)" style="width: 22rem">aaa
+            </button>
+            <button class="settingsButton" id="settingsToggle18" onclick="settingsToggle(18)"
+                    style="width: 22rem;">aaa
+            </button>
+            <div class="row" id="gwaifySettingContainer">
+                <button class="settingsButton" id="gwaifyToggle" onclick="settingsToggle(-2)"
+                        style="width: 22rem; height: 2rem"><img
+                        src='https://cdn.discordapp.com/emojis/853002327362895882.webp?size=24' alt="gwa"> Display
+                </button>
+                <button class="settingsButton" style="height: 2rem; width: 2rem; margin-left: 0.5rem"
+                        onclick="gwaifyExplain()">I
+                </button>
+            </div>
+        </div>
+        <div class="tab" id="techSubPage">
+            <button class="settingsButton" id="settingsToggle14" onclick="settingsToggle(14)"
+                    style="width: 24rem"></button>
+            <button class="settingsButton" id='changeMsInterval'
+                    onclick="createPrompt('Input New Millisecond Interval (20≤x≤1000)', changeMs, true)"
+                    style="width: 24rem">Change Millisecond Interval <span style="color: #8080FF">[50ms]</span></button>
+            <span class="centeredTexts" style="margin-top: 1rem; font-family: DosisBold, serif; color: darkred">Changing these could have unintended consequences!!!</span>
+        </div>
+        <div class="tab" id="savingSubPage">
+            <button class="settingsButton" onclick="save()">Manual Save</button>
+            <button class="settingsButton" onclick="copySaveToClipboard()">Export your Save</button>
+            <button class="settingsButton" onclick="downloadSave()">Download your Save</button>
+            <button class="settingsButton" onclick="createPrompt('Import SaveData', importSave, true)">Import your
+                Save
+            </button>
+            <button class="settingsButton"
+                    onclick="createConfirmation('Are you sure?', 'Are you absolutely sure you want to do this?\nThis will export your save (just in case) but delete your save from LocalStorage.', 'No Way!', 'Yes, I understand the consequences.', fullReset)"
+                    style="color: red">Delete your Save
+            </button>
+        </div>
+        <div class="tab" id="galaxySubPage">
+            <div id="cloudStatus">You must be logged in on <a href="https://galaxy.click/play/8" target="_blank">Galaxy</a> to use Cloud saving!<br><br>Galaxy players are able to enjoy the benefits of automatic Cloud saving every five minutes!</div>
+        </div>
+        <div class="centeredTexts" id="zhCredits" style="margin:1rem;color:#a8a8a8;font-size:.8rem">
+    非官方简体中文汉化 · 原作者 <a href="https://github.com/FlamemasterNXF/ordinal-pringles" target="_blank" rel="noopener">FlamemasterNXF</a>
+    · <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/" target="_blank" rel="noopener">CC BY-NC-SA 4.0</a>
+    · <a href="guide.html" target="_blank" rel="noopener">中文玩法指南</a>
+    · <a href="https://github.com/Anchen0823/OrdinalPringles-zh" target="_blank" rel="noopener">汉化源码</a>
+</div>
+        <div class="centeredTexts" id="versionText"
+             style="margin-top: 3rem; color: #009696; font-family: DosisBold, serif;">Version
+        </div>
+    </div>
+</div>
+<div id="sidebar1">
+    <div class="desktopOnly">
+        <button class="prestigeButton" id="factorShiftButton" onclick="data.sToggles[3]?factorShiftConfirm():factorShift()"
+                style="color: goldenrod; width: 100%; height: 3rem;">
+            Perform a Factor Shift
+        </button>
+        <button class="prestigeButton" id="factorBoostButton"
+                onclick="data.sToggles[4]&&(data.collapse.times > 0 || data.boost.times < 33)?createConfirmation('Are you sure?', 'Performing a Factor Boost will reset your Ordinal, Ordinal Powers, Factors, Automation, Base, and Dynamic Factor in exchange for some Boosters!', 'No Way!', 'Yes, lets do this.', boost):boost()"
+                style="color: #8080FF;">
+            Perform a Factor Boost
+        </button>
+        <button class="prestigeButton" id="collapseButton" onclick="collapseConfirm()"
+                style="color: #20da45;">
+            Collapse
+        </button>
+    </div>
+    <button class="prestigeButton" id="obliterateButton" onclick="obliterateConfirm()"
+            style="color: #b06cdc;">
+        SODA!!!
+    </button>
+    <div id="headerWrapper">
+        <button class="prestigeButton" id="header" onclick="universalEscape()"
+                style="color: #b1b1b1; height: 4rem;">
+            The Universe is Stable
+        </button>
+        <button class="maxMinButton" id="minimizeButton" onclick="changeMobileNavHTML()">-</button>
+    </div>
+    <div class="maxMinButton" id="maximizeButton" onclick="changeMobileNavHTML()">+</div>
+</div>
+</body>
+</html>
