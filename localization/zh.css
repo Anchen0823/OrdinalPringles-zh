@@ -1,0 +1,8 @@
+/* Keep all upstream layout rules and supply a native CJK fallback. */
+html[lang="zh-CN"] body,html[lang="zh-CN"] button,html[lang="zh-CN"] input,
+html[lang="zh-CN"] select,html[lang="zh-CN"] textarea{
+ font-family:Dosis,'PingFang SC','Microsoft YaHei','Noto Sans CJK SC',sans-serif;
+}
+button{overflow-wrap:anywhere}
+#zhCredits a{color:#80c6f0}
+@media(max-width:650px){.modalButton{white-space:normal}#zhCredits{line-height:1.6}}
